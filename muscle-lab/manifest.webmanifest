@@ -1,0 +1,1 @@
+{"name": "野球筋肉ラボ", "short_name": "筋肉ラボ", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#f5f2eb", "theme_color": "#284c40", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
