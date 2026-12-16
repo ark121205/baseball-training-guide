@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta content="noindex,nofollow,noarchive" name="robots"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="light dark" name="color-scheme"/>
+<link href="icon-192.png" rel="icon"/>
+<title>野球練習場ナビ｜チーム共有版</title>
+<style>
+:root{
+  --bg:#edf1f7; --panel:#ffffff; --ink:#121e35; --sub:#53627b; --line:#d5deeb;
+  --navy:#10264c; --green:#244d86; --green-soft:#e2ebf8; --dirt:#b45a28; --dirt-soft:#fbeadd;
+  --amber:#9a6a00; --amber-soft:#fff3d6; --chip:#e6edf7; --shadow:0 10px 28px rgba(16,38,76,.12);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b1425;--panel:#14223a;--ink:#edf3fc;--sub:#aabbd4;--line:#2b3d59;
+  --navy:#10264c;--green:#91b9f5;--green-soft:#20385d;--dirt:#e08a4f;--dirt-soft:#38220f;
+  --amber:#e8c15a;--amber-soft:#38300f;--chip:#20314e;--shadow:0 10px 28px rgba(0,0,0,.35);}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,sans-serif;line-height:1.65;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+a{color:var(--green);text-underline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 56px}
+.hero{background:var(--navy);color:#f2f6ff;border-radius:20px;padding:26px 24px 22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border:2px solid rgba(255,255,255,.16);border-radius:50%}
+.hero::before{content:"";position:absolute;right:-20px;top:-20px;width:130px;height:130px;border:2px dashed rgba(255,255,255,.18);border-radius:50%}
+.hero h1{margin:0 0 8px;font-size:clamp(24px,5vw,38px);line-height:1.3;font-weight:900;position:relative;z-index:1}
+.hero p{margin:0;color:#d5e2f8;max-width:44em;position:relative;z-index:1}
+.hero .meta{margin-top:14px;font-size:13px;color:#b4c9eb;position:relative;z-index:1}
+h2{font-size:21px;margin:34px 0 12px;font-weight:900}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.pick{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.pick .label{font-size:12.5px;font-weight:700;color:var(--dirt);letter-spacing:.04em}
+.pick .name{font-weight:900;font-size:17px;margin:4px 0}
+.pick p{margin:0;font-size:14px;color:var(--sub)}
+.controls{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px;margin-top:26px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;
+  padding:9px 16px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;min-height:42px}
+.chip[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sortrow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.sortrow label{font-size:14px;font-weight:700;color:var(--sub)}
+select{font:inherit;font-size:15px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);min-height:42px}
+.count{font-size:14px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:6px}
+@media(min-width:820px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.card[hidden]{display:none}
+.card-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.area{font-size:12.5px;font-weight:700;color:var(--sub)}
+.card h3{margin:2px 0 0;font-size:20px;line-height:1.35;font-weight:900}
+.travel{flex:none;text-align:center;background:var(--green-soft);color:var(--green);border-radius:12px;padding:8px 10px;font-weight:900;line-height:1.3}
+.travel small{display:block;font-size:11px;font-weight:700}
+.travel.border{background:var(--amber-soft);color:var(--amber)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.tag{font-size:12px;font-weight:700;background:var(--chip);border-radius:999px;padding:3px 10px}
+.tag.hot{background:var(--dirt-soft);color:var(--dirt)}
+.price{font-family:Archivo,"Noto Sans JP",sans-serif;font-size:26px;font-weight:800;margin:10px 0 0}
+.price small{font-size:13px;font-family:"Noto Sans JP",sans-serif;font-weight:700;color:var(--sub)}
+.price-note{font-size:13.5px;color:var(--sub);margin:2px 0 0}
+dl{margin:14px 0 0;display:grid;grid-template-columns:5.2em 1fr;gap:7px 12px;font-size:14.5px}
+dt{font-weight:900;color:var(--green)}
+dd{margin:0}
+dd .warn{color:var(--amber);font-weight:700}
+.scale{margin-top:14px;background:var(--chip);border-radius:12px;padding:10px 12px}
+.scale .cap{font-size:12px;font-weight:700;color:var(--sub);display:flex;justify-content:space-between}
+.bar{height:10px;border-radius:99px;background:var(--line);margin-top:6px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--green);border-radius:99px}
+.bar .mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--dirt)}
+.foot{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;min-height:42px;padding:9px 16px;border-radius:11px;font-weight:800;font-size:14.5px;text-decoration:none}
+.btn.main{background:var(--navy);color:#fff}
+.btn.sub{border:1.5px solid var(--line);color:var(--ink);background:var(--panel)}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.note ul{margin:6px 0 0;padding-left:1.3em}
+.note li{margin:5px 0}
+.small{font-size:13px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);font-size:14px}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--navy);color:#fff;font-weight:800}
+tr:last-child td{border-bottom:0}
+@media(max-width:700px){
+  table,thead,tbody,tr,th,td{display:block}
+  thead{display:none}
+  tr{padding:12px 14px;border-bottom:1px solid var(--line)}
+  td{border:0;padding:3px 0}
+  td::before{content:attr(data-l) "：";font-weight:900;color:var(--green)}
+  td:first-child::before{content:""}
+  td:first-child{font-weight:900;font-size:16px}
+}
+
+.sharetools{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;position:relative;z-index:2}.sharebtn{font:inherit;font-weight:700;padding:9px 14px;border:1px solid #d5e2f8;border-radius:10px;background:#fff;color:#10264c;cursor:pointer} @media print{.controls,.sharetools{display:none!important}.card[hidden]{display:flex!important}.card,.pick,tr{break-inside:avoid;box-shadow:none}.wrap{max-width:none;padding:0}.grid{display:block}.card{margin-bottom:12px}body{background:white;color:black}.hero{background:white;color:black;box-shadow:none}.hero p,.hero .meta{color:#333}}
+.purpose-radio{position:absolute;width:1px;height:1px;opacity:0;clip-path:inset(50%)} .controls{position:static;margin:12px 0 16px;padding:8px 0}.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.chip{display:flex;align-items:center;justify-content:center;text-align:center;touch-action:manipulation;min-height:52px;border-radius:12px}.chip small{margin-left:5px;font-size:11px}.filter-title{margin:20px 0 4px}.purpose-note{font-size:13px;color:var(--sub);margin:8px 0}.result-count{font-weight:700;color:var(--green)} @media(min-width:700px){.chips{grid-template-columns:repeat(4,1fr)}}
+#purpose-all:checked ~ .wrap label[for="purpose-all"]{background:var(--navy);color:white;border-color:var(--navy)} #purpose-all:focus-visible ~ .wrap label[for="purpose-all"]{outline:3px solid var(--green);outline-offset:2px}
+#purpose-bat:checked ~ .wrap label[for="purpose-bat"]{background:var(--navy);color:white;border-color:var(--navy)} #purpose-bat:focus-visible ~ .wrap label[for="purpose-bat"]{outline:3px solid var(--green);outline-offset:2px}
+#purpose-bat:checked ~ .wrap article.card:not([data-tags~="bat"]){display:none!important} #purpose-bat:checked ~ .wrap .overview-only{display:none!important}
+#purpose-pitch:checked ~ .wrap label[for="purpose-pitch"]{background:var(--navy);color:white;border-color:var(--navy)} #purpose-pitch:focus-visible ~ .wrap label[for="purpose-pitch"]{outline:3px solid var(--green);outline-offset:2px}
+#purpose-pitch:checked ~ .wrap article.card:not([data-tags~="pitch"]){display:none!important} #purpose-pitch:checked ~ .wrap .overview-only{display:none!important}
+#purpose-field:checked ~ .wrap label[for="purpose-field"]{background:var(--navy);color:white;border-color:var(--navy)} #purpose-field:focus-visible ~ .wrap label[for="purpose-field"]{outline:3px solid var(--green);outline-offset:2px}
+#purpose-field:checked ~ .wrap article.card:not([data-tags~="field"]){display:none!important} #purpose-field:checked ~ .wrap .overview-only{display:none!important}
+#purpose-team:checked ~ .wrap label[for="purpose-team"]{background:var(--navy);color:white;border-color:var(--navy)} #purpose-team:focus-visible ~ .wrap label[for="purpose-team"]{outline:3px solid var(--green);outline-offset:2px}
+#purpose-team:checked ~ .wrap article.card:not([data-tags~="team"]){display:none!important} #purpose-team:checked ~ .wrap .overview-only{display:none!important}
+#purpose-cheap:checked ~ .wrap label[for="purpose-cheap"]{background:var(--navy);color:white;border-color:var(--navy)} #purpose-cheap:focus-visible ~ .wrap label[for="purpose-cheap"]{outline:3px solid var(--green);outline-offset:2px}
+#purpose-cheap:checked ~ .wrap article.card:not([data-tags~="cheap"]){display:none!important} #purpose-cheap:checked ~ .wrap .overview-only{display:none!important}
+#purpose-near:checked ~ .wrap label[for="purpose-near"]{background:var(--navy);color:white;border-color:var(--navy)} #purpose-near:focus-visible ~ .wrap label[for="purpose-near"]{outline:3px solid var(--green);outline-offset:2px}
+#purpose-near:checked ~ .wrap article.card:not([data-tags~="near"]){display:none!important} #purpose-near:checked ~ .wrap .overview-only{display:none!important}
+#purpose-measure:checked ~ .wrap label[for="purpose-measure"]{background:var(--navy);color:white;border-color:var(--navy)} #purpose-measure:focus-visible ~ .wrap label[for="purpose-measure"]{outline:3px solid var(--green);outline-offset:2px}
+#purpose-measure:checked ~ .wrap article.card:not([data-tags~="measure"]){display:none!important} #purpose-measure:checked ~ .wrap .overview-only{display:none!important}
+#purpose-pitch:checked ~ .wrap .bat-section,#purpose-pitch:checked ~ .wrap .bat-description{display:none}
+#purpose-field:checked ~ .wrap .bat-section,#purpose-field:checked ~ .wrap .bat-description{display:none}
+#purpose-team:checked ~ .wrap .bat-section,#purpose-team:checked ~ .wrap .bat-description{display:none}
+#purpose-cheap:checked ~ .wrap .bat-section,#purpose-cheap:checked ~ .wrap .bat-description{display:none}
+#purpose-measure:checked ~ .wrap .bat-section,#purpose-measure:checked ~ .wrap .bat-description{display:none}
+.count-all{display:none} #purpose-all:checked ~ .wrap .count-all{display:inline}
+.count-bat{display:none} #purpose-bat:checked ~ .wrap .count-bat{display:inline}
+.count-pitch{display:none} #purpose-pitch:checked ~ .wrap .count-pitch{display:inline}
+.count-field{display:none} #purpose-field:checked ~ .wrap .count-field{display:inline}
+.count-team{display:none} #purpose-team:checked ~ .wrap .count-team{display:inline}
+.count-cheap{display:none} #purpose-cheap:checked ~ .wrap .count-cheap{display:inline}
+.count-near{display:none} #purpose-near:checked ~ .wrap .count-near{display:inline}
+.count-measure{display:none} #purpose-measure:checked ~ .wrap .count-measure{display:inline}
+@media print{.purpose-radio:checked ~ .wrap article.card{display:flex!important}.purpose-radio:checked ~ .wrap .overview-only{display:revert!important}.purpose-radio:checked ~ .wrap .bat-section,.purpose-radio:checked ~ .wrap .bat-description{display:revert!important}}
+#purpose-rain:checked ~ .wrap label[for="purpose-rain"]{background:var(--navy);color:white;border-color:var(--navy)} #purpose-rain:checked ~ .wrap article.card:not([data-tags~="rain"]),#purpose-rain:checked ~ .wrap .overview-only{display:none!important} .count-rain{display:none} #purpose-rain:checked ~ .wrap .count-rain{display:inline} .audit-note{border-left:3px solid var(--line);padding-left:8px;margin:8px 0} .chip{cursor:pointer} @media print{#purpose-rain:checked ~ .wrap article.card{display:flex!important}}</style>
+<link href="manifest.webmanifest" rel="manifest"/><link href="icon-192.png" rel="apple-touch-icon"/><meta content="#10264c" name="theme-color"/><meta content="yes" name="apple-mobile-web-app-capable"/><meta content="default" name="apple-mobile-web-app-status-bar-style"/><meta content="野球練習場ナビ" name="apple-mobile-web-app-title"/><style>@media(display-mode:standalone){#install,#installhelp{display:none}} .hero .sharetools{flex-wrap:wrap} body{padding-top:env(safe-area-inset-top,0px)}</style></head>
+<body>
+<input aria-label="すべて" checked="" class="purpose-radio" id="purpose-all" name="purpose" type="radio"/><input aria-label="バッティング" class="purpose-radio" id="purpose-bat" name="purpose" type="radio"/><input aria-label="ピッチング" class="purpose-radio" id="purpose-pitch" name="purpose" type="radio"/><input aria-label="守備" class="purpose-radio" id="purpose-field" name="purpose" type="radio"/><input aria-label="チーム練習" class="purpose-radio" id="purpose-team" name="purpose" type="radio"/><input aria-label="3,300円／時以下" class="purpose-radio" id="purpose-cheap" name="purpose" type="radio"/><input aria-label="約30分以内" class="purpose-radio" id="purpose-near" name="purpose" type="radio"/><input aria-label="計測機器" class="purpose-radio" id="purpose-measure" name="purpose" type="radio"/><input aria-label="雨天対応候補" class="purpose-radio" id="purpose-rain" name="purpose" type="radio"/><div class="wrap">
+<header class="hero">
+<h1>野球練習場ナビ</h1>
+<p>金町駅を起点に、投げる・打つ・チームで使う目的別に選べるよう、室内練習場の広さ・マウンド・バッティング設備・料金・所要時間と、バッティングセンターの料金・球速をまとめました。30分を少し超えるけれど価値のある施設は「境界」として分けています。</p>
+<p class="meta">第5版｜2026年12月16日 前回ファクトチェック反映｜移動時間は元資料の参考値・実測なし。車／公共交通の経路リンクで確認してください。</p>
+<div class="sharetools"><button class="sharebtn" id="share">アプリを共有</button><button class="sharebtn" id="install">ホーム画面に追加</button><button class="sharebtn" onclick="window.print()">印刷・PDF保存</button></div><p aria-live="polite" class="meta" id="sharestatus">チーム共有用・全21施設（一般貸出未確認の1施設を含む）。ネイビーブルー版。前回の照合結果を反映。電話確認・現行予約枠・実機確認は未実施。</p><p class="meta" id="installhelp" role="status">iPhone：Safariの共有メニューから「ホーム画面に追加」。Android：ブラウザのメニューからインストール。</p></header><div class="controls"><h2 class="filter-title">練習目的を選ぶ</h2>
+<div aria-label="目的で絞り込む" class="chips" role="group"><label class="chip" for="purpose-all">すべて</label><label class="chip" for="purpose-bat">バッティング</label><label class="chip" for="purpose-pitch">ピッチング</label><label class="chip" for="purpose-field">守備</label><label class="chip" for="purpose-team">チーム練習</label><label class="chip" for="purpose-cheap">3,300円／時以下</label><label class="chip" for="purpose-near">約30分目安（未測定）</label><label class="chip" for="purpose-measure">計測機器</label><label class="chip" for="purpose-rain">雨天対応候補</label></div><p class="purpose-note">タップして目的別に表示。守備は3施設の候補（範囲要確認）。雨天対応は屋内・ドームの候補で、当日の営業は要確認。バッティングには手投げ・ティーも含みます。</p>
+<div class="sortrow">
+<label for="sort">室内練習場の並び替え</label>
+<select id="sort">
+<option value="rec">おすすめ順</option>
+<option value="near">近い順（参考・交通手段混在）</option>
+<option value="cheap">安い順（1時間換算・不明は末尾）</option>
+</select>
+<span class="count" id="count"><span class="count-all">21施設を表示中</span><span class="count-bat">20施設を表示中</span><span class="count-pitch">7施設を表示中</span><span class="count-field">3施設を表示中</span><span class="count-team">7施設を表示中</span><span class="count-cheap">5施設を表示中</span><span class="count-near">11施設を表示中</span><span class="count-measure">2施設を表示中</span><span class="count-rain">10施設を表示中</span></span>
+</div>
+</div>
+<h2 class="overview-only">目的別・まずここ</h2>
+<div class="picks overview-only">
+<div class="pick"><div class="label">予約しやすい投球候補</div><div class="name">RAYCOM BASE &amp; CAFE</div><p>ウェブ予約で空きが見えるのが強み。21mコート半面 4,800円／時。予約時に「マウンド〜ホーム18.44m取れますか」と一言確認を。</p></div>
+<div class="pick"><div class="label">安くブルペンだけ</div><div class="name">Red Stadium（松戸）</div><p>黒土ブルペン 500円／30分は圧倒的に安い。ただしオンライン予約なし・電話確認が必要で、繋がりにくい案内も。</p></div>
+<div class="pick"><div class="label">本格マウンドで投げ込み</div><div class="name">ボールパーク足立</div><p>赤土マウンド2レーン、18.44m確保。ピッチングレーン 3,300円／時。移動は30分を少し超えやすいのが難点。</p></div>
+<div class="pick"><div class="label">安く打ち込む</div><div class="name">EBC（江戸川）／ Red Stadium</div><p>EBCは1,500円／時〜、マシン付きでも3,000円／時。Redは硬式25球300円、レーン貸し3,000円／時。 EBCの公式料金は再確認が必要。</p></div>
+<div class="pick"><div class="label">チームの雨天練習</div><div class="name">球友塾（全面）／ RAYCOM（全面）</div><p>球友塾は全面レンタル 9,900円／時でマシンもブルペンも使える。RAYCOM全面は14,300円／時、天井8m。 トレーニングルームの一般貸出は終了との案内あり。</p></div>
+<div class="pick"><div class="label">数値で測りたい</div><div class="name">RAYCOM（Rapsodo）／ SPONOBA（HitTrax）</div><p>RAYCOMはラプソード追加1,350円。SPONOBAは25分単位で高めだが18.44mレーン＋HitTrax。 単独利用は5,500円／25分。</p></div>
+</div>
+<p class="small">料金順は最安区画の1時間換算（レッドスタジアム1,000円、SPONOBA 13,200円（25分料金の換算））。KHは時間単位未確認のため末尾。所要時間は車・公共交通の目安が混在しています。</p>
+<div class="grid" id="grid">
+<!-- RAYCOM -->
+<article class="card" data-near="22" data-price="3300" data-rec="1" data-tags="pitch bat team cheap near measure rain">
+<div class="card-top"><div><div class="area">葛飾区細田 ・ 京成高砂駅 徒歩15分</div><h3>RAYCOM BASE &amp; CAFE</h3></div>
+<div class="travel"><small>金町から（交通手段未確認）</small>約20〜25分</div></div>
+<div class="tags"><span class="tag hot">ウェブ予約可</span><span class="tag">硬式OK</span><span class="tag">簡易マウンド</span><span class="tag">Rapsodo</span><span class="tag">カフェ併設</span><span class="tag">屋内・雨天候補</span></div>
+<p class="price">¥3,300<small>／時〜</small></p>
+<p class="price-note">12mコート半面3,300円／全面6,600円、21mコート半面4,800円／全面9,600円、全面貸切14,300円。ラプソード+1,350円（21mコートのみ）</p>
+<dl>
+<dt>広さ</dt><dd>縦33m × 横約9m、天井8m、全4面（12mコート＋21mコート）</dd>
+<dt>打撃</dt><dd>ピッチングマシン・バッティングネットあり。硬式を思い切り打てる環境</dd>
+<dt>投球</dt><dd>簡易マウンドあり。21mコートなら18.44mを確保しやすいが、<span class="warn">予約時に距離を確認</span>するのが確実</dd>
+<dt>住所</dt><dd>東京都葛飾区細田3-30-13</dd>
+<dt>営業</dt><dd>平日10:00〜21:00／土日祝9:00〜21:00、不定休。駐車場4台</dd>
+<dt>予約</dt><dd>ウェブ予約（ラプソードは電話）。当日予約も可</dd>
+</dl>
+<p class="small audit-note">照合記録：2026年12月16日（前回調査）｜公式ページ照合（前回）。詳細・現行営業は利用前に確認。</p><div class="foot"><a class="btn main" href="https://raycombase.com/" rel="noopener" target="_blank">公式サイト・予約</a><a class="btn sub" href="tel:0368069825">03-6806-9825</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=RAYCOM+BASE+%26+CAFE+%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%91%9B%E9%A3%BE%E5%8C%BA%E7%B4%B0%E7%94%B03-30-13" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=RAYCOM+BASE+%26+CAFE+%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%91%9B%E9%A3%BE%E5%8C%BA%E7%B4%B0%E7%94%B03-30-13&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=RAYCOM+BASE+%26+CAFE+%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%91%9B%E9%A3%BE%E5%8C%BA%E7%B4%B0%E7%94%B03-30-13&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a></div>
+</article>
+<!-- Red Stadium -->
+<article class="card" data-near="27" data-price="1000" data-rec="2" data-tags="pitch bat team cheap near rain">
+<div class="card-top"><div><div class="area">松戸市松戸新田 ・ 松戸駅からバス10分＋徒歩2分</div><h3>Red Stadium（レッドスタジアム）</h3></div>
+<div class="travel"><small>金町から（交通手段未確認）</small>約25〜30分</div></div>
+<div class="tags"><span class="tag hot">ブルペン500円／30分</span><span class="tag">黒土ブルペン</span><span class="tag">硬式マシン</span><span class="tag">電話予約</span><span class="tag">屋内・雨天候補</span></div>
+<p class="price">¥500<small>／30分〜（ブルペン）</small></p>
+<p class="price-note">ブルペン500円／30分・1,000円／時、1レーン1,500円／30分・3,000円／時、バッティング25球 軟式200円・硬式300円、フィールド貸切12,000円／時</p>
+<dl>
+<dt>広さ</dt><dd>公式に寸法の記載なし（<span class="warn">要確認</span>）。バッティングスペース＋ブルペン＋トレーニングルーム、フィールド貸切あり</dd>
+<dt>打撃</dt><dd>バッティングマシン3台、軟式・硬式とも90〜130km/h、速さ・高さ調整可</dd>
+<dt>投球</dt><dd>本格的な黒土ブルペン。18.44m取れる。キャッチャーがいない場合、空いていればスタッフ捕手の貸し出しも相談可</dd>
+<dt>住所</dt><dd>千葉県松戸市松戸新田24-8（カーナビは24-13設定推奨）</dd>
+<dt>営業</dt><dd>平日9:00〜21:00（9:00〜16:00は要予約）。土日祝は貸切のみとの案内あり（<span class="warn">要確認</span>）</dd>
+<dt>予約</dt><dd>オンライン予約なし。電話かフォームで空き確認。電話が繋がりにくい案内も出ている</dd>
+</dl>
+<p class="small audit-note">照合記録：2026年12月16日（前回調査）｜公式ページ照合（前回）。詳細・現行営業は利用前に確認。</p><div class="foot"><a class="btn main" href="https://red-stadium.com/price.html" rel="noopener" target="_blank">公式料金表</a><a class="btn sub" href="tel:0477039988">047-703-9988</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=Red+Stadium%EF%BC%88%E3%83%AC%E3%83%83%E3%83%89%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0%EF%BC%89+%E5%8D%83%E8%91%89%E7%9C%8C%E6%9D%BE%E6%88%B8%E5%B8%82%E6%9D%BE%E6%88%B8%E6%96%B0%E7%94%B024-8" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=Red+Stadium%EF%BC%88%E3%83%AC%E3%83%83%E3%83%89%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0%EF%BC%89+%E5%8D%83%E8%91%89%E7%9C%8C%E6%9D%BE%E6%88%B8%E5%B8%82%E6%9D%BE%E6%88%B8%E6%96%B0%E7%94%B024-8&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=Red+Stadium%EF%BC%88%E3%83%AC%E3%83%83%E3%83%89%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0%EF%BC%89+%E5%8D%83%E8%91%89%E7%9C%8C%E6%9D%BE%E6%88%B8%E5%B8%82%E6%9D%BE%E6%88%B8%E6%96%B0%E7%94%B024-8&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a></div>
+</article>
+<!-- 球友塾 -->
+<article class="card" data-near="25" data-price="7700" data-rec="3" data-tags="pitch bat team near field rain">
+<div class="card-top"><div><div class="area">三郷市早稲田 ・ 車向き（駐車場12台）</div><h3>球友塾（きゅうゆうじゅく）</h3></div>
+<div class="travel"><small>金町から車</small>約25分</div></div>
+<div class="tags"><span class="tag hot">全面レンタル型</span><span class="tag">ブルペン2か所</span><span class="tag">160kmマシン</span><span class="tag">電話予約</span><span class="tag">守備練習可（範囲要確認）</span><span class="tag">屋内・雨天候補</span></div>
+<p class="price">¥7,700<small>／時〜（全面）</small></p>
+<p class="price-note">平日8:00〜12:00は7,700円／時、それ以外は9,900円／時。「晴れの日割引き」制度あり（詳細は要問い合わせ）。ボール使用料込み、バット・グローブの貸し出しなし</p>
+<dl>
+<dt>広さ</dt><dd>公式に寸法の記載なし（<span class="warn">要確認</span>）。全面レンタル型。守備練習の範囲・人数は要確認。2026年11月からトレーニングルームの一般貸出終了との前回確認結果あり。</dd>
+<dt>打撃</dt><dd>超高速160km/hマシン、150km/h高速スライダー、軟式専用変化球マシンなど複数台</dd>
+<dt>投球</dt><dd>ブルペン2か所・マウンド2か所完備</dd>
+<dt>住所</dt><dd>埼玉県三郷市早稲田7-35-9</dd>
+<dt>営業</dt><dd>8:00〜21:00。電車だと最寄りから離れるため車が現実的</dd>
+<dt>予約</dt><dd>空き状況はウェブで閲覧のみ、予約は電話。個人利用・定期貸しも相談可</dd>
+</dl>
+<p class="small audit-note">照合記録：2026年12月16日（前回調査）｜公式ページ照合（前回）・利用制限追記。詳細・現行営業は利用前に確認。</p><p class="small audit-note">守備：守備練習の可否・範囲は予約時に確認。実戦形式の内野守備が可能とは未確認。</p><p class="small audit-note">トレーニングルーム一般貸出終了の案内あり。野球練習場の全面貸出とは別。</p><div class="foot"><a class="btn main" href="https://baseball-sch.asahitrust-x.com/" rel="noopener" target="_blank">公式サイト・空き状況</a><a class="btn sub" href="tel:08023624222">080-2362-4222</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=%E7%90%83%E5%8F%8B%E5%A1%BE%EF%BC%88%E3%81%8D%E3%82%85%E3%81%86%E3%82%86%E3%81%86%E3%81%98%E3%82%85%E3%81%8F%EF%BC%89+%E5%9F%BC%E7%8E%89%E7%9C%8C%E4%B8%89%E9%83%B7%E5%B8%82%E6%97%A9%E7%A8%B2%E7%94%B07-35-9" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E7%90%83%E5%8F%8B%E5%A1%BE%EF%BC%88%E3%81%8D%E3%82%85%E3%81%86%E3%82%86%E3%81%86%E3%81%98%E3%82%85%E3%81%8F%EF%BC%89+%E5%9F%BC%E7%8E%89%E7%9C%8C%E4%B8%89%E9%83%B7%E5%B8%82%E6%97%A9%E7%A8%B2%E7%94%B07-35-9&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E7%90%83%E5%8F%8B%E5%A1%BE%EF%BC%88%E3%81%8D%E3%82%85%E3%81%86%E3%82%86%E3%81%86%E3%81%98%E3%82%85%E3%81%8F%EF%BC%89+%E5%9F%BC%E7%8E%89%E7%9C%8C%E4%B8%89%E9%83%B7%E5%B8%82%E6%97%A9%E7%A8%B2%E7%94%B07-35-9&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a></div>
+</article>
+<!-- KH -->
+<article class="card" data-near="28" data-price="999999" data-rec="4" data-tags="pitch bat team near field rain">
+<div class="card-top"><div><div class="area">八潮市大曽根 ・ 車向き（駐車場あり）</div><h3>KHベースボールフィールド</h3></div>
+<div class="travel"><small>金町から車</small>約25〜30分</div></div>
+<div class="tags"><span class="tag">冷暖房完備</span><span class="tag">硬式・軟式対応</span><span class="tag">道具レンタル無料</span><span class="tag">守備練習可（範囲要確認）</span><span class="tag">屋内・雨天候補</span></div>
+<p class="price">¥3,300<small>／1面〜</small></p>
+<p class="price-note">1面3,300円、両面6,600円（休日・夜間の追加料金なし）。時間単位の詳細は予約時に確認を</p>
+<dl>
+<dt>広さ</dt><dd>2レーンを連結して広く使え、守備練習も可。寸法は公式に記載なし（<span class="warn">要確認</span>）</dd>
+<dt>打撃</dt><dd>ピッチングマシンあり、軟式・硬式どちらも対応（予約時に使用球を伝える）。ボール・バット貸し出し無料</dd>
+<dt>投球</dt><dd>マウンドあり。18.44m取れるかは<span class="warn">予約時に確認</span></dd>
+<dt>住所</dt><dd>埼玉県八潮市大曽根1438</dd>
+<dt>営業</dt><dd>平日13:00〜21:00／土日祝10:00〜21:00</dd>
+<dt>予約</dt><dd>公式サイトから予約。車の場合は予約時に伝える</dd>
+</dl>
+<p class="small audit-note">照合記録：2026年12月16日（前回調査）｜公式ページ取得不可・要電話確認。詳細・現行営業は利用前に確認。</p><p class="small audit-note">守備：守備練習の可否・範囲は予約時に確認。実戦形式の内野守備が可能とは未確認。</p><p class="small audit-note">料金・設備・営業時間は元資料の参考値。公式情報の再取得ができていないため要確認。</p><div class="foot"><a class="btn main" href="https://bb.kh-inc.jp/" rel="noopener" target="_blank">公式サイト</a><a class="btn sub" href="tel:0489549650">048-954-9650</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=KH%E3%83%99%E3%83%BC%E3%82%B9%E3%83%9C%E3%83%BC%E3%83%AB%E3%83%95%E3%82%A3%E3%83%BC%E3%83%AB%E3%83%89+%E5%9F%BC%E7%8E%89%E7%9C%8C%E5%85%AB%E6%BD%AE%E5%B8%82%E5%A4%A7%E6%9B%BD%E6%A0%B91438" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=KH%E3%83%99%E3%83%BC%E3%82%B9%E3%83%9C%E3%83%BC%E3%83%AB%E3%83%95%E3%82%A3%E3%83%BC%E3%83%AB%E3%83%89+%E5%9F%BC%E7%8E%89%E7%9C%8C%E5%85%AB%E6%BD%AE%E5%B8%82%E5%A4%A7%E6%9B%BD%E6%A0%B91438&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=KH%E3%83%99%E3%83%BC%E3%82%B9%E3%83%9C%E3%83%BC%E3%83%AB%E3%83%95%E3%82%A3%E3%83%BC%E3%83%AB%E3%83%89+%E5%9F%BC%E7%8E%89%E7%9C%8C%E5%85%AB%E6%BD%AE%E5%B8%82%E5%A4%A7%E6%9B%BD%E6%A0%B91438&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a><a class="btn sub" href="https://www.google.com/search?q=KH%E3%83%99%E3%83%BC%E3%82%B9%E3%83%9C%E3%83%BC%E3%83%AB%E3%83%95%E3%82%A3%E3%83%BC%E3%83%AB%E3%83%89+%E5%9F%BC%E7%8E%89%E7%9C%8C%E5%85%AB%E6%BD%AE%E5%B8%82%E5%A4%A7%E6%9B%BD%E6%A0%B91438+%E6%96%99%E9%87%91+%E5%96%B6%E6%A5%AD%E6%99%82%E9%96%93" rel="noopener" target="_blank">施設情報を再検索</a></div>
+</article>
+<!-- EBC -->
+<article class="card" data-near="25" data-price="1500" data-rec="5" data-tags="bat team cheap near field rain">
+<div class="card-top"><div><div class="area">江戸川区新堀 ・ 瑞江駅 徒歩25分（車向き）</div><h3>EBC（EDOGAWA BASEBALL CLASSIC）</h3></div>
+<div class="travel"><small>金町から車</small>約25分</div></div>
+<div class="tags"><span class="tag hot">1,500円／時〜</span><span class="tag">硬式OK</span><span class="tag">ウェブ予約可</span><span class="tag">打撃特化</span><span class="tag">守備練習可（範囲要確認）</span><span class="tag">屋内・雨天候補</span></div>
+<p class="price">¥1,500<small>／時〜</small></p>
+<p class="price-note">Dエリア1,500円、Cエリア2,000円、A・Bエリア各3,000円、2F全面6,000円、全施設9,500円（いずれも／時）。補助員+1,650円／時、定期利用割引あり</p>
+<dl>
+<dt>広さ</dt><dd>1Fにバッティングレーン2か所、2Fにマシン付きレーン2か所。2F全面は15m × 8m</dd>
+<dt>打撃</dt><dd>2Fはマシン打撃、1Fは手投げ打撃・ゴロ捕球などの守備練習も可。硬式球対応</dd>
+<dt>投球</dt><dd>マウンドの記載なし。2F全面でも15mのため、<span class="warn">18.44mのピッチングには向かない</span>（打撃・守備用と割り切る）</dd>
+<dt>住所</dt><dd>東京都江戸川区新堀1-25-1</dd>
+<dt>営業</dt><dd>平日10:00〜21:00／土日祝9:00〜21:00。駐車場4台。電車＋徒歩だと30分を超える</dd>
+<dt>予約</dt><dd>ウェブ予約可</dd>
+</dl>
+<p class="small audit-note">照合記録：2026年12月16日（前回調査）｜公式ページ取得不可・外部情報で基本事項確認。詳細・現行営業は利用前に確認。</p><p class="small audit-note">守備：ゴロ捕球など限定的な練習。実戦形式の内野守備が可能とは未確認。</p><p class="small audit-note">料金・設備・営業時間は元資料の参考値。公式情報の再取得ができていないため要確認。</p><div class="foot"><a class="btn main" href="https://www.ebc2022.com/" rel="noopener" target="_blank">公式サイト</a><a class="btn sub" href="tel:0358797626">03-5879-7626</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=EBC%EF%BC%88EDOGAWA+BASEBALL+CLASSIC%EF%BC%89+%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B1%9F%E6%88%B8%E5%B7%9D%E5%8C%BA%E6%96%B0%E5%A0%801-25-1" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=EBC%EF%BC%88EDOGAWA+BASEBALL+CLASSIC%EF%BC%89+%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B1%9F%E6%88%B8%E5%B7%9D%E5%8C%BA%E6%96%B0%E5%A0%801-25-1&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=EBC%EF%BC%88EDOGAWA+BASEBALL+CLASSIC%EF%BC%89+%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B1%9F%E6%88%B8%E5%B7%9D%E5%8C%BA%E6%96%B0%E5%A0%801-25-1&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a><a class="btn sub" href="https://www.google.com/search?q=EBC%EF%BC%88EDOGAWA+BASEBALL+CLASSIC%EF%BC%89+%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B1%9F%E6%88%B8%E5%B7%9D%E5%8C%BA%E6%96%B0%E5%A0%801-25-1+%E6%96%99%E9%87%91+%E5%96%B6%E6%A5%AD%E6%99%82%E9%96%93" rel="noopener" target="_blank">施設情報を再検索</a></div>
+</article>
+<!-- Ballpark Adachi -->
+<article class="card" data-near="38" data-price="3300" data-rec="6" data-tags="pitch bat team cheap rain">
+<div class="card-top"><div><div class="area">足立区東伊興 ・ 竹ノ塚駅／舎人公園駅 徒歩15分</div><h3>フィールドフォース ボールパーク足立</h3></div>
+<div class="travel border"><small>金町から（交通手段未確認）</small>30分超えやすい</div></div>
+<div class="tags"><span class="tag hot">赤土マウンド2レーン</span><span class="tag">18.44m確保</span><span class="tag">マシン4台</span><span class="tag">ウェブ予約可</span><span class="tag">屋内・雨天候補</span></div>
+<p class="price">¥3,300<small>／時〜</small></p>
+<p class="price-note">ピッチングレーン／手投げバッティングレーン／バッティングレーン（硬式・軟式）各3,300円／時、全面貸切19,800円／時。隣の足立2は多目的コート25m×10m、全面22,200円／時</p>
+<dl>
+<dt>広さ</dt><dd>全面36m × 16m。手投げエリアは縦16m × 横3.5m × 高さ5mが3つ</dd>
+<dt>打撃</dt><dd>アーム式マシン4台（硬式2台・軟式2台）、80〜140km/h調整可</dd>
+<dt>投球</dt><dd>赤土の本格マウンド2レーン、実戦距離18.44mを確保。マウンドでのスパイクは履き替え</dd>
+<dt>住所</dt><dd>東京都足立区東伊興1-6-9（足立2は1-6-10）</dd>
+<dt>営業</dt><dd>平日14:00〜20:00／土日9:00〜19:00、祝日休み。駐車場は1グループ4台まで無料</dd>
+<dt>予約</dt><dd>ウェブ予約。キャンセルは3日前50％、2日前〜当日100％</dd>
+</dl>
+<p class="small audit-note">照合記録：2026年12月16日（前回調査）｜公式ページ照合（前回）。詳細・現行営業は利用前に確認。</p><div class="foot"><a class="btn main" href="https://www.fieldforce-ec.jp/pages/ballpark-adachi1" rel="noopener" target="_blank">公式サイト</a><a class="btn sub" href="tel:0368071662">03-6807-1662</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=%E3%83%95%E3%82%A3%E3%83%BC%E3%83%AB%E3%83%89%E3%83%95%E3%82%A9%E3%83%BC%E3%82%B9+%E3%83%9C%E3%83%BC%E3%83%AB%E3%83%91%E3%83%BC%E3%82%AF%E8%B6%B3%E7%AB%8B+%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B6%B3%E7%AB%8B%E5%8C%BA%E6%9D%B1%E4%BC%8A%E8%88%881-6-9" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E3%83%95%E3%82%A3%E3%83%BC%E3%83%AB%E3%83%89%E3%83%95%E3%82%A9%E3%83%BC%E3%82%B9+%E3%83%9C%E3%83%BC%E3%83%AB%E3%83%91%E3%83%BC%E3%82%AF%E8%B6%B3%E7%AB%8B+%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B6%B3%E7%AB%8B%E5%8C%BA%E6%9D%B1%E4%BC%8A%E8%88%881-6-9&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E3%83%95%E3%82%A3%E3%83%BC%E3%83%AB%E3%83%89%E3%83%95%E3%82%A9%E3%83%BC%E3%82%B9+%E3%83%9C%E3%83%BC%E3%83%AB%E3%83%91%E3%83%BC%E3%82%AF%E8%B6%B3%E7%AB%8B+%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B6%B3%E7%AB%8B%E5%8C%BA%E6%9D%B1%E4%BC%8A%E8%88%881-6-9&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a></div>
+</article>
+<!-- Gwiin -->
+<article class="card" data-near="33" data-price="3300" data-rec="7" data-tags="pitch team cheap bat rain">
+<div class="card-top"><div><div class="area">江東区大島 ・ 東大島駅 徒歩5分</div><h3>グイーン東京</h3></div>
+<div class="travel border"><small>金町から（交通手段未確認）</small>約30〜35分</div></div>
+<div class="tags"><span class="tag hot">朝6時〜夜10時</span><span class="tag">1フロア貸切</span><span class="tag">何名でも同額</span><span class="tag">ウェブ予約可</span><span class="tag">屋内・雨天候補</span></div>
+<p class="price">¥3,300／時〜（1フロア）</p>
+<p class="price-note">料金は3,300円／時〜。利用条件・最終料金は予約画面で確認。ボール（硬式・J号・M号）無料貸し出し、バットは持参</p>
+<dl>
+<dt>広さ</dt><dd>2F・3Fの2フロア、各フロアにメイン＋サブ＋トレーニングスペース。寸法は公式に記載なし。チームは最大10名程度が目安</dd>
+<dt>打撃</dt><dd>ピッチングマシンの貸し出しなし。手投げ・ティーバッティング中心</dd>
+<dt>投球</dt><dd>3Fに移動式ブルペン（2台連結）無料。18.44m取れるかは<span class="warn">要確認</span></dd>
+<dt>住所</dt><dd>東京都江東区大島7-38-34 2F/3F</dd>
+<dt>営業</dt><dd>毎日6:00〜22:00。駐車場なし（近隣コインパーキング）</dd>
+<dt>予約</dt><dd>ウェブ予約（30日前から）。当日3日前からのキャンセルは100％</dd>
+</dl>
+<p class="small audit-note">照合記録：2026年12月16日（前回調査）｜公式ページ照合（前回）・料金は下限。詳細・現行営業は利用前に確認。</p><div class="foot"><a class="btn main" href="https://gwiin.jp/tokyo/" rel="noopener" target="_blank">公式サイト・予約</a><a class="btn sub" href="tel:0366670709">03-6667-0709</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=%E3%82%B0%E3%82%A4%E3%83%BC%E3%83%B3%E6%9D%B1%E4%BA%AC+%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B1%9F%E6%9D%B1%E5%8C%BA%E5%A4%A7%E5%B3%B67-38-34+2F%2F3F" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E3%82%B0%E3%82%A4%E3%83%BC%E3%83%B3%E6%9D%B1%E4%BA%AC+%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B1%9F%E6%9D%B1%E5%8C%BA%E5%A4%A7%E5%B3%B67-38-34+2F%2F3F&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E3%82%B0%E3%82%A4%E3%83%BC%E3%83%B3%E6%9D%B1%E4%BA%AC+%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B1%9F%E6%9D%B1%E5%8C%BA%E5%A4%A7%E5%B3%B67-38-34+2F%2F3F&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a></div>
+</article>
+<!-- SPONOBA -->
+<article class="card" data-near="32" data-price="13200" data-rec="8" data-tags="pitch bat measure rain">
+<div class="card-top"><div><div class="area">墨田区横川 ・ 押上駅 徒歩11分／錦糸町駅 徒歩12分</div><h3>SPONOBA（スポノバ）</h3></div>
+<div class="travel border"><small>金町から（交通手段未確認）</small>約30〜35分</div></div>
+<div class="tags"><span class="tag hot">18.44mレーン</span><span class="tag">HitTrax</span><span class="tag">25分単位</span><span class="tag">屋内・雨天候補</span></div>
+<p class="price">¥5,500／25分（単独利用）</p>
+<p class="price-note">バッティング・ピッチングレーン5,500円／25分。HitTrax・ブルペン3,300円／25分はマンツーマンセッション前後限定。マンツーマン7,700円／25分〜。</p>
+<dl>
+<dt>広さ</dt><dd>敷地約720㎡、天井高約6m。ピッチングレーン18.44m、バッティングレーン16m、ブルペンレーン10.4m</dd>
+<dt>打撃</dt><dd>球種設定可能な最新マシン＋HitTraxで打球を可視化</dd>
+<dt>投球</dt><dd>ピッチングレーン18.44m、ブルペンレーン10.4m。実戦距離が必要な場合はピッチングレーンを予約。</dd>
+<dt>住所</dt><dd>東京都墨田区横川1-1-10</dd>
+<dt>営業</dt><dd>13:00〜21:00、日曜定休との案内</dd>
+<dt>予約</dt><dd>電話またはウェブ予約</dd>
+</dl>
+<p class="small audit-note">照合記録：2026年12月16日（前回調査）｜公式料金表照合（前回）。詳細・現行営業は利用前に確認。</p><div class="foot"><a class="btn main" href="https://sponoba.com/" rel="noopener" target="_blank">公式サイト</a><a class="btn sub" href="tel:0356377685">03-5637-7685</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=SPONOBA%EF%BC%88%E3%82%B9%E3%83%9D%E3%83%8E%E3%83%90%EF%BC%89+%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%A2%A8%E7%94%B0%E5%8C%BA%E6%A8%AA%E5%B7%9D1-1-10" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=SPONOBA%EF%BC%88%E3%82%B9%E3%83%9D%E3%83%8E%E3%83%90%EF%BC%89+%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%A2%A8%E7%94%B0%E5%8C%BA%E6%A8%AA%E5%B7%9D1-1-10&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=SPONOBA%EF%BC%88%E3%82%B9%E3%83%9D%E3%83%8E%E3%83%90%EF%BC%89+%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%A2%A8%E7%94%B0%E5%8C%BA%E6%A8%AA%E5%B7%9D1-1-10&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a></div>
+</article>
+</div>
+<h2 class="overview-only">ひと目で比較</h2>
+<table class="overview-only">
+<thead><tr><th>施設</th><th>金町から</th><th>最安の目安</th><th>マウンド</th><th>マシン打撃</th><th>予約</th></tr></thead>
+<tbody>
+<tr><td>RAYCOM（葛飾）</td><td data-l="金町から">約20〜25分（手段未確認）</td><td data-l="最安">3,300円／時</td><td data-l="マウンド">簡易・21mコート</td><td data-l="マシン">あり</td><td data-l="予約">ウェブ</td></tr>
+<tr><td>Red Stadium（松戸）</td><td data-l="金町から">約25〜30分（手段未確認）</td><td data-l="最安">ブルペン500円／30分</td><td data-l="マウンド">黒土ブルペン</td><td data-l="マシン">3台・硬式可</td><td data-l="予約">電話</td></tr>
+<tr><td>球友塾（三郷）</td><td data-l="金町から">車 約25分</td><td data-l="最安">全面7,700円／時〜</td><td data-l="マウンド">ブルペン2か所</td><td data-l="マシン">160km等</td><td data-l="予約">電話</td></tr>
+<tr><td>KH（八潮）</td><td data-l="金町から">車 約25〜30分</td><td data-l="最安">1面3,300円〜（参考・要確認）</td><td data-l="マウンド">あり・距離要確認</td><td data-l="マシン">あり</td><td data-l="予約">ウェブ</td></tr>
+<tr><td>EBC（江戸川）</td><td data-l="金町から">車 約25分</td><td data-l="最安">1,500円／時（参考・要確認）</td><td data-l="マウンド">なし（打撃用）</td><td data-l="マシン">2Fにあり</td><td data-l="予約">ウェブ</td></tr>
+<tr><td>ボールパーク足立</td><td data-l="金町から">30分超えやすい（手段未確認）</td><td data-l="最安">3,300円／時</td><td data-l="マウンド">赤土2レーン・18.44m</td><td data-l="マシン">4台</td><td data-l="予約">ウェブ</td></tr>
+<tr><td>グイーン東京（江東）</td><td data-l="金町から">約30〜35分（手段未確認）</td><td data-l="最安">3,300円／時〜</td><td data-l="マウンド">移動式ブルペン</td><td data-l="マシン">なし</td><td data-l="予約">ウェブ</td></tr>
+<tr><td>SPONOBA（墨田）</td><td data-l="金町から">約30〜35分（手段未確認）</td><td data-l="最安">5,500円／25分（単独利用）</td><td data-l="マウンド">投球18.44m／ブルペン10.4m</td><td data-l="マシン">HitTrax付き</td><td data-l="予約">電話・ウェブ</td></tr>
+</tbody>
+</table>
+<h2 class="section-heading bat-section">バッティングセンター（打撃練習・広域版）</h2>
+<p class="small bat-description" style="margin-top:-4px">金町周辺から流山・柏まで対象を拡大しました。30分を超える可能性がある施設も掲載しています。新規施設の金町からの実測所要時間は未確認です。屋外型は雨天に注意。料金・営業時間は訪問前に確認してください。</p>
+<div class="grid filter-grid">
+<article class="card" data-tags="bat near">
+<div class="card-top"><div><div class="area">葛飾区四つ木 ・ お花茶屋駅 徒歩約10分</div><h3>イーグルバッティングセンター</h3></div>
+<div class="travel"><small>金町から（交通手段未確認）</small>約20〜25分</div></div>
+<div class="tags"><span class="tag hot">最高170km/h</span><span class="tag">全7打席</span><span class="tag">軟式のみ</span><span class="tag">屋外型</span><span class="tag">屋外・雨天注意</span></div>
+<p class="price">¥300<small>／30球</small></p>
+<p class="price-note">170km/h打席は300円／27球、特打席（100km/h固定）300円／50球、トスマシン100円／13球。2026年の紹介記事でも300円で30球前後との掲載。打席ごとの現行球数は要確認。</p>
+<dl>
+<dt>球速</dt><dd>65〜170km/h（打席により65／90〜120／120〜150／170など）。直球のみ、変化球なし</dd>
+<dt>住所</dt><dd>葛飾区四つ木5-19-5／5-17-1（情報源により異なる。施設名で地図検索・電話確認）</dd>
+<dt>営業</dt><dd>平日12:00〜、土日祝9:00〜の掲載。終了20:45／21:00の情報が混在（要確認）。駐車場6台の掲載あり。金属音の高いバットは使用不可との案内。</dd>
+</dl>
+<p class="small audit-note">照合記録：2026年12月16日（前回調査）｜掲載住所・営業時間に不一致。詳細・現行営業は利用前に確認。</p><div class="foot"><a class="btn main" href="https://www.battingcenter.com/tokyo/3897/" rel="noopener" target="_blank">施設情報</a><a class="btn sub" href="tel:0336935010">03-3693-5010</a><a class="btn sub" href="https://thisweekendinjapan.com/ja/ja-tokyo-batting-centers-guide-2026/" rel="noopener" target="_blank">追加参考情報</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=%E3%82%A4%E3%83%BC%E3%82%B0%E3%83%AB%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E8%91%9B%E9%A3%BE%E5%8C%BA%E5%9B%9B%E3%81%A4%E6%9C%A8" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E3%82%A4%E3%83%BC%E3%82%B0%E3%83%AB%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E8%91%9B%E9%A3%BE%E5%8C%BA%E5%9B%9B%E3%81%A4%E6%9C%A8&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E3%82%A4%E3%83%BC%E3%82%B0%E3%83%AB%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E8%91%9B%E9%A3%BE%E5%8C%BA%E5%9B%9B%E3%81%A4%E6%9C%A8&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a></div>
+</article>
+<article class="card" data-tags="bat near">
+<div class="card-top"><div><div class="area">江戸川区松江 ・ 新小岩駅エリア</div><h3>松江バッティングセンター</h3></div>
+<div class="travel"><small>金町から（交通手段未確認）</small>約20〜25分</div></div>
+<div class="tags"><span class="tag hot">200円／20球</span><span class="tag">軟式</span><span class="tag">木曜定休の案内</span><span class="tag">雨天対応未確認</span></div>
+<p class="price">¥200<small>／20球</small></p>
+<p class="price-note">1ゲーム20球200円の良心価格</p>
+<dl>
+<dt>球速</dt><dd>90／100／120／130km/hの打席（掲載情報）</dd>
+<dt>住所</dt><dd>東京都江戸川区松江1-11-7</dd>
+<dt>営業</dt><dd>平日10:30〜21:00前後、日祝10:00〜21:00前後（冬季は20:00まで、木曜定休の案内）。<span class="warn">時間は掲載により差があるため要確認</span></dd>
+</dl>
+<p class="small audit-note">照合記録：2026年12月16日（前回調査）｜第三者掲載情報・季節別営業時間要確認。詳細・現行営業は利用前に確認。</p><div class="foot"><a class="btn main" href="https://www.battingcenter.com/tokyo/3927/" rel="noopener" target="_blank">施設情報</a><a class="btn sub" href="tel:0336560213">03-3656-0213</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%9D%BE%E6%B1%9F%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B1%9F%E6%88%B8%E5%B7%9D%E5%8C%BA%E6%9D%BE%E6%B1%9F1-11-7" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E6%9D%BE%E6%B1%9F%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B1%9F%E6%88%B8%E5%B7%9D%E5%8C%BA%E6%9D%BE%E6%B1%9F1-11-7&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E6%9D%BE%E6%B1%9F%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B1%9F%E6%88%B8%E5%B7%9D%E5%8C%BA%E6%9D%BE%E6%B1%9F1-11-7&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a></div>
+</article>
+<article class="card" data-tags="bat near">
+<div class="card-top"><div><div class="area">松戸市栄町西 ・ 車向き（駐車場10台以上）</div><h3>栄バッティングセンター</h3></div>
+<div class="travel"><small>金町から車</small>約25分</div></div>
+<div class="tags"><span class="tag">200円／20球</span><span class="tag">軟式</span><span class="tag">屋外型</span><span class="tag">水曜定休</span><span class="tag">屋外・雨天注意</span></div>
+<p class="price">¥200<small>／20球</small></p>
+<dl>
+<dt>球速</dt><dd>75／100／110／125km/hの打席（掲載情報）</dd>
+<dt>住所</dt><dd>千葉県松戸市栄町西3-1042</dd>
+<dt>営業</dt><dd>10:30〜20:00、水曜定休。電車だと北松戸駅・馬橋駅から徒歩30分ほどで車向き。オートテニス併設</dd>
+</dl>
+<p class="small audit-note">照合記録：2026年12月16日（前回調査）｜第三者掲載情報と照合（前回）。詳細・現行営業は利用前に確認。</p><div class="foot"><a class="btn main" href="https://www.battingcenter.com/chiba/3212/" rel="noopener" target="_blank">施設情報</a><a class="btn sub" href="tel:0473654971">047-365-4971</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%A0%84%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E5%8D%83%E8%91%89%E7%9C%8C%E6%9D%BE%E6%88%B8%E5%B8%82%E6%A0%84%E7%94%BA%E8%A5%BF3-1042" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E6%A0%84%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E5%8D%83%E8%91%89%E7%9C%8C%E6%9D%BE%E6%88%B8%E5%B8%82%E6%A0%84%E7%94%BA%E8%A5%BF3-1042&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E6%A0%84%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E5%8D%83%E8%91%89%E7%9C%8C%E6%9D%BE%E6%88%B8%E5%B8%82%E6%A0%84%E7%94%BA%E8%A5%BF3-1042&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a></div>
+</article>
+<article class="card" data-tags="bat near rain">
+<div class="card-top"><div><div class="area">市川市鬼高 ・ 本八幡駅からバス／徒歩12分</div><h3>ニッケコルトン バッティングドーム</h3></div>
+<div class="travel"><small>金町から車</small>約20〜25分</div></div>
+<div class="tags"><span class="tag hot">エアドーム・雨天OK</span><span class="tag">全8打席</span><span class="tag">夜11時まで</span><span class="tag">屋内・雨天候補</span></div>
+<p class="price">¥300<small>／20球</small></p>
+<p class="price-note">4プレー（80球）1,100円、9プレー2,300円、15プレー3,500円</p>
+<dl>
+<dt>球速</dt><dd>70〜130km/h（打席ごとに3段階、バーチャル映像付き）。軟式</dd>
+<dt>住所</dt><dd>千葉県市川市鬼高1-1-2（ニッケコルトンプラザ内）</dd>
+<dt>営業</dt><dd>平日10:00〜23:00／土日祝8:00〜23:00。施設利用で駐車場3時間無料。電車だと30分を超えやすい</dd>
+</dl>
+<p class="small audit-note">照合記録：2026年12月16日（前回調査）｜公式料金・営業時間照合（前回）。詳細・現行営業は利用前に確認。</p><div class="foot"><a class="btn main" href="https://dome.nk-ls.com/guide/" rel="noopener" target="_blank">公式営業案内</a><a class="btn sub" href="tel:0473930012">047-393-0012</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=%E3%83%8B%E3%83%83%E3%82%B1%E3%82%B3%E3%83%AB%E3%83%88%E3%83%B3+%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%83%89%E3%83%BC%E3%83%A0+%E5%8D%83%E8%91%89%E7%9C%8C%E5%B8%82%E5%B7%9D%E5%B8%82%E9%AC%BC%E9%AB%981-1-2" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E3%83%8B%E3%83%83%E3%82%B1%E3%82%B3%E3%83%AB%E3%83%88%E3%83%B3+%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%83%89%E3%83%BC%E3%83%A0+%E5%8D%83%E8%91%89%E7%9C%8C%E5%B8%82%E5%B7%9D%E5%B8%82%E9%AC%BC%E9%AB%981-1-2&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E3%83%8B%E3%83%83%E3%82%B1%E3%82%B3%E3%83%AB%E3%83%88%E3%83%B3+%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%83%89%E3%83%BC%E3%83%A0+%E5%8D%83%E8%91%89%E7%9C%8C%E5%B8%82%E5%B7%9D%E5%B8%82%E9%AC%BC%E9%AB%981-1-2&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a></div>
+</article>
+<article class="card" data-tags="bat near">
+<div class="card-top"><div><div class="area">三郷市新三郷ららシティ ・ 新三郷駅直結</div><h3>ラウンドワン スタジアム ららぽーと新三郷店</h3></div>
+<div class="travel"><small>金町から電車</small>約25分</div></div>
+<div class="tags"><span class="tag">スポッチャ内</span><span class="tag">遊び放題パック</span><span class="tag">深夜営業</span><span class="tag">雨天対応未確認</span></div>
+<p class="price">¥2,440〜／90分（参考・要確認）</p>
+<p class="price-note">バッティング単体料金はなく、スポッチャ入場パック制（90分／3時間／フリータイム、曜日・年齢で変動）。打ち放題感覚で使うなら3時間パック3,090円〜</p>
+<dl>
+<dt>球速</dt><dd>65km/h（ソフト）／80・90・100・120km/h、90・110・130km/hの打席（掲載情報）。軟式中心、バット持込不可</dd>
+<dt>住所</dt><dd>埼玉県三郷市新三郷ららシティ3-1-1 ららぽーと新三郷2階</dd>
+<dt>営業</dt><dd>深夜まで営業（曜日により翌朝6時まで等）。駐車場多数</dd>
+</dl>
+<p class="small audit-note">照合記録：2026年12月16日（前回調査）｜公式料金ページ確認・現行料金要確認。詳細・現行営業は利用前に確認。</p><div class="foot"><a class="btn main" href="https://www.round1.co.jp/shop/ryokin/saitama-shinmisato.html" rel="noopener" target="_blank">公式料金表</a><a class="btn sub" href="tel:0489507501">048-950-7501</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=%E3%83%A9%E3%82%A6%E3%83%B3%E3%83%89%E3%83%AF%E3%83%B3+%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0+%E3%82%89%E3%82%89%E3%81%BD%E3%83%BC%E3%81%A8%E6%96%B0%E4%B8%89%E9%83%B7%E5%BA%97+%E5%9F%BC%E7%8E%89%E7%9C%8C%E4%B8%89%E9%83%B7%E5%B8%82%E6%96%B0%E4%B8%89%E9%83%B7%E3%82%89%E3%82%89%E3%82%B7%E3%83%86%E3%82%A33-1-1+%E3%82%89%E3%82%89%E3%81%BD%E3%83%BC%E3%81%A8%E6%96%B0%E4%B8%89%E9%83%B72%E9%9A%8E" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E3%83%A9%E3%82%A6%E3%83%B3%E3%83%89%E3%83%AF%E3%83%B3+%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0+%E3%82%89%E3%82%89%E3%81%BD%E3%83%BC%E3%81%A8%E6%96%B0%E4%B8%89%E9%83%B7%E5%BA%97+%E5%9F%BC%E7%8E%89%E7%9C%8C%E4%B8%89%E9%83%B7%E5%B8%82%E6%96%B0%E4%B8%89%E9%83%B7%E3%82%89%E3%82%89%E3%82%B7%E3%83%86%E3%82%A33-1-1+%E3%82%89%E3%82%89%E3%81%BD%E3%83%BC%E3%81%A8%E6%96%B0%E4%B8%89%E9%83%B72%E9%9A%8E&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E3%83%A9%E3%82%A6%E3%83%B3%E3%83%89%E3%83%AF%E3%83%B3+%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0+%E3%82%89%E3%82%89%E3%81%BD%E3%83%BC%E3%81%A8%E6%96%B0%E4%B8%89%E9%83%B7%E5%BA%97+%E5%9F%BC%E7%8E%89%E7%9C%8C%E4%B8%89%E9%83%B7%E5%B8%82%E6%96%B0%E4%B8%89%E9%83%B7%E3%82%89%E3%82%89%E3%82%B7%E3%83%86%E3%82%A33-1-1+%E3%82%89%E3%82%89%E3%81%BD%E3%83%BC%E3%81%A8%E6%96%B0%E4%B8%89%E9%83%B72%E9%9A%8E&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a></div>
+</article>
+<article class="card" data-tags="bat near">
+<div class="card-top"><div><div class="area">足立区梅田 ・ 梅島駅 徒歩7分</div><h3>梅田バッティングセンター</h3></div>
+<div class="travel"><small>金町から（交通手段未確認）</small>約30分</div></div>
+<div class="tags"><span class="tag hot">100円／14球</span><span class="tag">全5打席</span><span class="tag">軟式</span><span class="tag">雨天対応未確認</span></div>
+<p class="price">¥100<small>／14球</small></p>
+<p class="price-note">創業以来変わらない1ゲーム100円。都内最安クラス</p>
+<dl>
+<dt>球速</dt><dd>70／90／110km/h（子どもでも打ちやすい遅め設定）</dd>
+<dt>住所</dt><dd>東京都足立区梅田6-2-14</dd>
+<dt>営業</dt><dd>9:00〜21:00、年中無休の案内。駐車場4台</dd>
+</dl>
+<p class="small audit-note">照合記録：2026年12月16日（前回調査）｜第三者掲載情報と照合（前回）。詳細・現行営業は利用前に確認。</p><div class="foot"><a class="btn main" href="https://www.battingcenter.com/tokyo/3904/" rel="noopener" target="_blank">施設情報</a><a class="btn sub" href="tel:0338482268">03-3848-2268</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%A2%85%E7%94%B0%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B6%B3%E7%AB%8B%E5%8C%BA%E6%A2%85%E7%94%B06-2-14" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E6%A2%85%E7%94%B0%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B6%B3%E7%AB%8B%E5%8C%BA%E6%A2%85%E7%94%B06-2-14&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E6%A2%85%E7%94%B0%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B6%B3%E7%AB%8B%E5%8C%BA%E6%A2%85%E7%94%B06-2-14&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a></div>
+</article>
+<article class="card" data-tags="bat">
+<div class="card-top"><div><div class="area">市川市大町 ・ 車向き</div><h3>大慶園 バッティング・スタジアム</h3></div>
+<div class="travel border"><small>金町から車</small>約30分前後</div></div>
+<div class="tags"><span class="tag hot">24時間営業</span><span class="tag">16打席</span><span class="tag">ホームラン賞</span><span class="tag">雨天対応未確認</span></div>
+<p class="price">¥200〜300／20球（要確認）</p>
+<p class="price-note">元資料は300円／20球、6回1,500円・13回3,000円。2026年7月更新の紹介記事は200円／20球と記載が異なるため、現行料金・回数券・球数は要電話確認。</p>
+<dl>
+<dt>球速</dt><dd>80〜135km/h（LEDピッチングマシン、左右打席）</dd>
+<dt>住所</dt><dd>千葉県市川市大町358</dd>
+<dt>営業</dt><dd>24時間営業との掲載あり。現行の打撃営業時間は要確認。車向き。</dd>
+</dl>
+<p class="small audit-note">照合記録：2026年12月16日（前回調査）｜公式ページ取得不可・料金不一致。詳細・現行営業は利用前に確認。</p><div class="foot"><a class="btn main" href="http://www.daikeien.jp/batting-karaoke/" rel="noopener" target="_blank">公式サイト</a><a class="btn sub" href="tel:0473375001">047-337-5001</a><a class="btn sub" href="https://www.aumo.jp/articles/54804" rel="noopener" target="_blank">追加参考情報</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%A4%A7%E6%85%B6%E5%9C%92+%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%83%BB%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0+%E5%8D%83%E8%91%89%E7%9C%8C%E5%B8%82%E5%B7%9D%E5%B8%82%E5%A4%A7%E7%94%BA358" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E5%A4%A7%E6%85%B6%E5%9C%92+%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%83%BB%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0+%E5%8D%83%E8%91%89%E7%9C%8C%E5%B8%82%E5%B7%9D%E5%B8%82%E5%A4%A7%E7%94%BA358&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E5%A4%A7%E6%85%B6%E5%9C%92+%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%83%BB%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0+%E5%8D%83%E8%91%89%E7%9C%8C%E5%B8%82%E5%B7%9D%E5%B8%82%E5%A4%A7%E7%94%BA358&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a><a class="btn sub" href="https://www.google.com/search?q=%E5%A4%A7%E6%85%B6%E5%9C%92+%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%83%BB%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0+%E5%8D%83%E8%91%89%E7%9C%8C%E5%B8%82%E5%B7%9D%E5%B8%82%E5%A4%A7%E7%94%BA358+%E6%96%99%E9%87%91+%E5%96%B6%E6%A5%AD%E6%99%82%E9%96%93" rel="noopener" target="_blank">施設情報を再検索</a></div>
+</article>
+<article class="card" data-tags="bat rain">
+<div class="card-top"><div><div class="area">江戸川区西葛西 ・ 西葛西駅 徒歩3分</div><h3>トミーバッティングドーム</h3></div>
+<div class="travel border"><small>金町から車</small>約30分前後</div></div>
+<div class="tags"><span class="tag">全天候型ドーム</span><span class="tag">最高150km/h</span><span class="tag">夜11時まで</span><span class="tag">屋内・雨天候補</span></div>
+<p class="price">¥300<small>／20球</small></p>
+<p class="price-note">全速度1ゲーム20球300円。パーフェクトピッチング300円／12球。ICカード制（新規発行料200円含む券売機あり）</p>
+<dl>
+<dt>球速</dt><dd>70〜150km/hのマシン</dd>
+<dt>住所</dt><dd>東京都江戸川区西葛西3-3-2</dd>
+<dt>営業</dt><dd>平日10:00〜23:00／日祝9:00〜22:00。駐車場8台。電車だと金町から30分を超える</dd>
+</dl>
+<p class="small audit-note">照合記録：2026年12月16日（前回調査）｜公式料金照合（前回）。詳細・現行営業は利用前に確認。</p><div class="foot"><a class="btn main" href="https://www.tomizawa.net/dome/price/" rel="noopener" target="_blank">公式料金</a><a class="btn sub" href="tel:0336755050">03-3675-5050</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=%E3%83%88%E3%83%9F%E3%83%BC%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%83%89%E3%83%BC%E3%83%A0+%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B1%9F%E6%88%B8%E5%B7%9D%E5%8C%BA%E8%A5%BF%E8%91%9B%E8%A5%BF3-3-2" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E3%83%88%E3%83%9F%E3%83%BC%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%83%89%E3%83%BC%E3%83%A0+%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B1%9F%E6%88%B8%E5%B7%9D%E5%8C%BA%E8%A5%BF%E8%91%9B%E8%A5%BF3-3-2&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E3%83%88%E3%83%9F%E3%83%BC%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%83%89%E3%83%BC%E3%83%A0+%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B1%9F%E6%88%B8%E5%B7%9D%E5%8C%BA%E8%A5%BF%E8%91%9B%E8%A5%BF3-3-2&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a></div>
+</article>
+<article class="card" data-tags="bat">
+<div class="card-top"><div><div class="area">足立区保木間 ・ 車向き</div><h3>竹の塚バッティングセンター</h3></div>
+<div class="travel border"><small>金町から車</small>約30分前後</div></div>
+<div class="tags"><span class="tag">全12打席</span><span class="tag">カーブ打席あり</span><span class="tag">月曜定休</span><span class="tag">雨天対応未確認</span></div>
+<p class="price">¥200／16〜17球（要確認）</p>
+<dl>
+<dt>球速</dt><dd>90／110／130km/h、カーブ90km/h打席、子ども用スローボール打席（掲載情報）</dd>
+<dt>住所</dt><dd>東京都足立区保木間5-24-5</dd>
+<dt>営業</dt><dd>平日14:00〜21:00／土日祝10:00〜21:00、月曜定休（祝日は営業）。駐車場あり</dd>
+</dl>
+<p class="small audit-note">照合記録：2026年12月16日（前回調査）｜参照ページ取得不可・球数不一致。詳細・現行営業は利用前に確認。</p><div class="foot"><a class="btn main" href="https://www.battingcenter.com/tokyo/3908/" rel="noopener" target="_blank">施設情報</a><a class="btn sub" href="tel:0338598971">03-3859-8971</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=%E7%AB%B9%E3%81%AE%E5%A1%9A%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B6%B3%E7%AB%8B%E5%8C%BA%E4%BF%9D%E6%9C%A8%E9%96%935-24-5" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E7%AB%B9%E3%81%AE%E5%A1%9A%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B6%B3%E7%AB%8B%E5%8C%BA%E4%BF%9D%E6%9C%A8%E9%96%935-24-5&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E7%AB%B9%E3%81%AE%E5%A1%9A%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B6%B3%E7%AB%8B%E5%8C%BA%E4%BF%9D%E6%9C%A8%E9%96%935-24-5&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a><a class="btn sub" href="https://www.google.com/search?q=%E7%AB%B9%E3%81%AE%E5%A1%9A%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%B6%B3%E7%AB%8B%E5%8C%BA%E4%BF%9D%E6%9C%A8%E9%96%935-24-5+%E6%96%99%E9%87%91+%E5%96%B6%E6%A5%AD%E6%99%82%E9%96%93" rel="noopener" target="_blank">施設情報を再検索</a></div>
+</article>
+<article class="card" data-tags="bat"><div class="card-top"><div><div class="area">流山市鰭ケ崎・南流山駅徒歩約11分（過去の現地記事）</div><h3>流山バッティングセンター</h3></div><div class="travel border"><small>金町から（交通手段未確認）</small>要経路確認</div></div><div class="tags"><span class="tag hot">追加</span><span class="tag">屋外・左右打席あり・6打席</span><span class="tag">屋外・雨天注意</span></div><p class="price">200円／1ゲーム</p><p class="price-note">500円で3ゲーム、1,000円で6ゲーム。過去の掲載では25球だが現在の球数は要確認。</p><dl><dt>球速</dt><dd>70〜130km/h</dd><dt>住所</dt><dd>千葉県流山市鰭ケ崎2-3</dd><dt>営業</dt><dd>平日12:00〜21:00／土日祝10:00〜21:00。定休日・駐車場・球種は要確認。</dd></dl><p class="small audit-note">照合記録：2026年12月16日（前回調査）｜第三者掲載情報・現行球数要確認。詳細・現行営業は利用前に確認。</p><p class="small audit-note">1ゲーム200円は掲載値。現在の球数・料金は電話確認。</p><div class="foot"><a class="btn main" href="https://bassen-ikitai.com/nagareyama-bc/" rel="noopener" target="_blank">出典・施設情報</a><a class="btn sub" href="tel:0471590801">04-7159-0801</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=%E6%B5%81%E5%B1%B1%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E5%8D%83%E8%91%89%E7%9C%8C%E6%B5%81%E5%B1%B1%E5%B8%82%E9%B0%AD%E3%82%B1%E5%B4%8E2-3" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E6%B5%81%E5%B1%B1%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E5%8D%83%E8%91%89%E7%9C%8C%E6%B5%81%E5%B1%B1%E5%B8%82%E9%B0%AD%E3%82%B1%E5%B4%8E2-3&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E6%B5%81%E5%B1%B1%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E5%8D%83%E8%91%89%E7%9C%8C%E6%B5%81%E5%B1%B1%E5%B8%82%E9%B0%AD%E3%82%B1%E5%B4%8E2-3&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a></div></article><article class="card" data-tags="bat"><div class="card-top"><div><div class="area">柏市豊四季・豊四季駅徒歩約14分</div><h3>豊四季ドームスタジアム</h3></div><div class="travel border"><small>金町から（交通手段未確認）</small>要経路確認</div></div><div class="tags"><span class="tag hot">追加</span><span class="tag">ドーム型・硬式／軟式・変化球</span><span class="tag">ドーム型・雨天利用要確認</span></div><p class="price">300円／1ゲーム</p><p class="price-note">球数は20球と21球の掲載があり要確認。硬式打席の現況も電話確認推奨。</p><dl><dt>球速</dt><dd>65〜130km/h（2023年掲載）</dd><dt>住所</dt><dd>千葉県柏市豊四季284</dd><dt>営業</dt><dd>平日10:00〜24:00／土日祝9:00〜24:00、無休の掲載。駐車場19台。</dd></dl><p class="small audit-note">照合記録：2026年12月16日（前回調査）｜第三者掲載情報・設備と料金要確認。詳細・現行営業は利用前に確認。</p><p class="small audit-note">硬式打席・変化球・雨天営業・料金は現況未確認。</p><div class="foot"><a class="btn main" href="https://www.navitime.co.jp/poi?spot=02301-14402082" rel="noopener" target="_blank">出典・施設情報</a><a class="btn sub" href="tel:0471437722">04-7143-7722</a><a class="btn sub" href="https://4860-blog.com/swallowbattingcenter/2023/08/30/豊四季ドームバッティングセンター/" rel="noopener" target="_blank">球速・設備の参考情報</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=%E8%B1%8A%E5%9B%9B%E5%AD%A3%E3%83%89%E3%83%BC%E3%83%A0%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0+%E5%8D%83%E8%91%89%E7%9C%8C%E6%9F%8F%E5%B8%82%E8%B1%8A%E5%9B%9B%E5%AD%A3284" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E8%B1%8A%E5%9B%9B%E5%AD%A3%E3%83%89%E3%83%BC%E3%83%A0%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0+%E5%8D%83%E8%91%89%E7%9C%8C%E6%9F%8F%E5%B8%82%E8%B1%8A%E5%9B%9B%E5%AD%A3284&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E8%B1%8A%E5%9B%9B%E5%AD%A3%E3%83%89%E3%83%BC%E3%83%A0%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%A2%E3%83%A0+%E5%8D%83%E8%91%89%E7%9C%8C%E6%9F%8F%E5%B8%82%E8%B1%8A%E5%9B%9B%E5%AD%A3284&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a></div></article><article class="card" data-tags="bat"><div class="card-top"><div><div class="area">柏市布施・広域候補</div><h3>北柏バッティングセンター</h3></div><div class="travel border"><small>金町から（交通手段未確認）</small>要経路確認</div></div><div class="tags"><span class="tag hot">追加</span><span class="tag">屋外・右4打席／両打3打席</span><span class="tag">屋外・雨天注意</span></div><p class="price">300円／20球</p><p class="price-note">4回券1,050円、15回券3,100円。12回券2,100円は小中学生のクラブ・部活動所属者向け。</p><dl><dt>球速</dt><dd>60〜130km/h</dd><dt>住所</dt><dd>千葉県柏市布施1095-1</dd><dt>営業</dt><dd>平日9:00〜21:00、定休日なし。土日祝の現行時間は要確認（公式掲載の冬季日程が古い）。</dd></dl><p class="small audit-note">照合記録：2026年12月16日（前回調査）｜公式料金・住所照合（前回）・冬季時間要確認。詳細・現行営業は利用前に確認。</p><div class="foot"><a class="btn main" href="https://golf-baseball.com/" rel="noopener" target="_blank">出典・施設情報</a><a class="btn sub" href="tel:0471353989">04-7135-3989</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%8C%97%E6%9F%8F%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E5%8D%83%E8%91%89%E7%9C%8C%E6%9F%8F%E5%B8%82%E5%B8%83%E6%96%BD1095-1" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E5%8C%97%E6%9F%8F%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E5%8D%83%E8%91%89%E7%9C%8C%E6%9F%8F%E5%B8%82%E5%B8%83%E6%96%BD1095-1&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=%E5%8C%97%E6%9F%8F%E3%83%90%E3%83%83%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC+%E5%8D%83%E8%91%89%E7%9C%8C%E6%9F%8F%E5%B8%82%E5%B8%83%E6%96%BD1095-1&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a></div></article></div>
+<h2 class="overview-only">バッティングセンター比較</h2>
+<table class="overview-only">
+<thead><tr><th>施設</th><th>金町から</th><th>料金</th><th>球速</th><th>メモ</th></tr></thead>
+<tbody>
+<tr><td>イーグル（四つ木）</td><td data-l="金町から">約20〜25分（手段未確認）</td><td data-l="料金">300円／約30球（打席別要確認）</td><td data-l="球速">65〜170km/h</td><td data-l="メモ">特打席50球300円、屋外</td></tr>
+<tr><td>松江（江戸川）</td><td data-l="金町から">約20〜25分（手段未確認）</td><td data-l="料金">200円／20球</td><td data-l="球速">90〜130km/h</td><td data-l="メモ">木曜定休の案内</td></tr>
+<tr><td>栄（松戸）</td><td data-l="金町から">車 約25分</td><td data-l="料金">200円／20球</td><td data-l="球速">75〜125km/h</td><td data-l="メモ">水曜定休、屋外</td></tr>
+<tr><td>ニッケコルトン（市川）</td><td data-l="金町から">車 約20〜25分</td><td data-l="料金">300円／20球</td><td data-l="球速">70〜130km/h</td><td data-l="メモ">ドーム、夜11時まで</td></tr>
+<tr><td>ラウンドワン新三郷</td><td data-l="金町から">電車 約25分</td><td data-l="料金">90分2,440円〜（参考・要確認）</td><td data-l="球速">65〜130km/h</td><td data-l="メモ">スポッチャ入場制</td></tr>
+<tr><td>梅田（足立）</td><td data-l="金町から">約30分（手段未確認）</td><td data-l="料金">100円／14球</td><td data-l="球速">70〜110km/h</td><td data-l="メモ">最安、遅め設定</td></tr>
+<tr><td>大慶園（市川）</td><td data-l="金町から">車 約30分前後</td><td data-l="料金">200〜300円／20球（要確認）</td><td data-l="球速">80〜135km/h</td><td data-l="メモ">24時間営業の掲載・要確認</td></tr>
+<tr><td>トミー（西葛西）</td><td data-l="金町から">車 約30分前後</td><td data-l="料金">300円／20球</td><td data-l="球速">70〜150km/h</td><td data-l="メモ">ドーム、夜11時まで</td></tr>
+<tr><td>竹の塚（足立）</td><td data-l="金町から">車 約30分前後</td><td data-l="料金">200円／16〜17球（要確認）</td><td data-l="球速">90〜130km/h</td><td data-l="メモ">カーブ打席、月曜定休</td></tr>
+<tr><td>Red Stadium（松戸）※室内練習場</td><td data-l="金町から">約25〜30分（手段未確認）</td><td data-l="料金">軟式200円・硬式300円／25球</td><td data-l="球速">90〜130km/h</td><td data-l="メモ">硬式が打てる貴重な選択肢</td></tr>
+<tr><td>流山バッティングセンター</td><td data-l="金町から">要経路確認</td><td data-l="料金">200円／1ゲーム</td><td data-l="球速">70〜130km/h</td><td data-l="メモ">屋外・左右打席あり・6打席</td></tr><tr><td>豊四季ドームスタジアム</td><td data-l="金町から">要経路確認</td><td data-l="料金">300円／1ゲーム</td><td data-l="球速">65〜130km/h（2023年掲載）</td><td data-l="メモ">ドーム型・硬式／軟式・変化球</td></tr><tr><td>北柏バッティングセンター</td><td data-l="金町から">要経路確認</td><td data-l="料金">300円／20球</td><td data-l="球速">60〜130km/h</td><td data-l="メモ">屋外・右4打席／両打3打席</td></tr></tbody>
+</table>
+<h2 class="section-heading overview-only">番外：要問い合わせ</h2>
+<div class="grid filter-grid">
+<article class="card" data-tags="">
+<div class="card-top"><div><div class="area">葛飾区金町4-16-7 ・ 金町駅近く</div><h3>Dreamdoor室内練習場</h3></div>
+<div class="travel"><small>金町から</small>徒歩圏</div></div>
+<div class="tags"><span class="tag">最寄り</span><span class="tag">一般レンタル要確認</span><span class="tag">屋内・一般貸出未確認</span></div>
+<p class="price-note" style="margin-top:12px">チーム専用室内練習場として案内されている施設。一般貸出・料金・投球距離は未確認。一般レンタル施設とは区別し、利用前に問い合わせてください。</p>
+<dl>
+<dt>住所</dt><dd>東京都葛飾区金町4-16-7</dd>
+<dt>連絡</dt><dd>03-5876-9202（株式会社Dreamdoor）</dd>
+</dl>
+<p class="small audit-note">照合記録：2026年12月16日（前回調査）｜チーム専用施設・一般貸出未確認。詳細・現行営業は利用前に確認。</p><div class="foot"><a class="btn main" href="https://www.bu-nwk.co.jp/access1.html" rel="noopener" target="_blank">アクセス案内</a><a class="btn sub" href="tel:0358769202">03-5876-9202</a><a class="btn sub" href="https://www.google.com/maps/search/?api=1&amp;query=Dreamdoor%E5%AE%A4%E5%86%85%E7%B7%B4%E7%BF%92%E5%A0%B4+%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%91%9B%E9%A3%BE%E5%8C%BA%E9%87%91%E7%94%BA4-16-7" rel="noopener" target="_blank">地図</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=Dreamdoor%E5%AE%A4%E5%86%85%E7%B7%B4%E7%BF%92%E5%A0%B4+%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%91%9B%E9%A3%BE%E5%8C%BA%E9%87%91%E7%94%BA4-16-7&amp;travelmode=driving" rel="noopener" target="_blank">車の経路</a><a class="btn sub" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%87%91%E7%94%BA%E9%A7%85&amp;destination=Dreamdoor%E5%AE%A4%E5%86%85%E7%B7%B4%E7%BF%92%E5%A0%B4+%E6%9D%B1%E4%BA%AC%E9%83%BD%E8%91%9B%E9%A3%BE%E5%8C%BA%E9%87%91%E7%94%BA4-16-7&amp;travelmode=transit" rel="noopener" target="_blank">電車・バス経路</a></div>
+</article>
+</div>
+<h2>予約前の確認ポイント</h2>
+<div class="note">
+<ul>
+<li><strong>投げたい日は「18.44m取れますか」</strong>を必ず確認。マウンドがあっても、キャッチャーを座らせて実戦距離が取れる施設は限られます（確実なのはボールパーク足立・Red Stadium・SPONOBAのピッチングレーン、RAYCOMは21mコートで要確認）。</li>
+<li><strong>硬式球の可否とボール・バットの貸し出し</strong>は施設で差があります。球友塾とグイーンはバット持参前提です。</li>
+<li><strong>土日祝の扱い</strong>に注意。Red Stadiumは貸切のみの案内、ボールパーク足立は祝日休み、SPONOBAは日曜定休です。</li>
+<li><strong>キャンセル料</strong>はグイーン（3日前から100％）やボールパーク足立（2日前から100％）のように厳しい施設もあります。</li>
+<li>料金・営業時間は変わることがあります。行く前に公式サイトか電話で最新情報を確認してください（2026年12月16日の前回照合結果を反映。未確認情報も含みます）。</li>
+</ul>
+</div>
+<p class="small" style="margin-top:18px">出典：各施設公式サイト（RAYCOM BASE &amp; CAFE／Red Stadium／球友塾／KHベースボールフィールド／EBC／フィールドフォース／グイーン／SPONOBA／ニッケコルトン／大慶園／トミーバッティングドーム／ラウンドワン）およびバッティングセンター情報サイトの掲載情報（イーグル／松江／栄／梅田／竹の塚）。寸法や距離が公式に明示されていない項目は「要確認」と表記しています。</p>
+</div>
+<script>(function(){var grid=document.getElementById('grid');var cards=Array.from(grid.querySelectorAll('.card'));document.getElementById('sort').addEventListener('change',function(e){var key=e.target.value;cards.slice().sort(function(a,b){var prop=key==='near'?'near':key==='cheap'?'price':'rec';return Number(a.dataset[prop])-Number(b.dataset[prop]);}).forEach(function(c){grid.appendChild(c);});});})();</script>
+<script>document.getElementById('share').addEventListener('click',async function(){const status=document.getElementById('sharestatus');try{if(navigator.share && /^https?:/.test(location.protocol)){await navigator.share({title:document.title,url:location.href});return;}const file=new File(['<!doctype html>\n'+document.documentElement.outerHTML],'baseball-guide.html',{type:'text/html'});if(navigator.canShare && navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'金町周辺 野球練習場ガイド'});return;}if(navigator.share && /^https?:/.test(location.protocol)){await navigator.share({title:document.title,url:location.href});return;}}catch(e){if(e.name==='AbortError')return;}status.textContent='このHTMLファイルをLINEやメールに添付して共有してください。オンラインURLで共有する場合はウェブ公開が必要です。';});</script><script>let installPrompt; window.addEventListener('beforeinstallprompt', e=>{e.preventDefault(); installPrompt=e;}); document.getElementById('install').addEventListener('click',async()=>{if(installPrompt){await installPrompt.prompt(); installPrompt=null;}else{document.getElementById('installhelp').textContent='iPhone：Safariの共有ボタン → ホーム画面に追加。Android：Chromeのメニュー → ホーム画面に追加。公開URLをブラウザで開いてください。';}}); if('serviceWorker' in navigator && window.isSecureContext && location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').catch(()=>{document.getElementById('installhelp').textContent+=' オフライン保存は利用できません。';});}</script></body>
+</html>
